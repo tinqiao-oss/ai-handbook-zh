@@ -87,7 +87,7 @@ OpenAI 官方的记忆导入功能，可以把 Claude Code 的记忆导进 Codex
 - **DeepSeek Harness 的插件是按配置档（profile）装的。** 装和卸都要指定配置档，所以停用记忆插件，会影响用同一个配置档的所有项目。
 - **以前用 Engramory 安装脚本给项目装过记忆的**（`engramory_init.py dsh --project-root`），把 `AGENTS.md` 里 `BEGIN ENGRAMORY DSH` 到 `END ENGRAMORY DSH` 那一段删掉。那一段让每个 Agent 都主动写记忆，和单写多读冲突。
 
-**哪些整段跑过：** 统一规则层，Claude Code 和 Codex 的主笔、非主笔，Antigravity 的非主笔。Antigravity 的主笔、DeepSeek Harness 的两段，是照官方文档和插件说明写的，还没有整段跑过。碰到问题欢迎提 Issue。
+**哪些整段跑过：** 统一规则层，Claude Code 和 Codex 的主笔、非主笔，Antigravity 的非主笔（只读方式跑的，没试写收件箱）。Antigravity 的主笔、DeepSeek Harness 的两段，是照官方文档和插件说明写的，还没有整段跑过。碰到问题欢迎提 Issue。
 
 ---
 
