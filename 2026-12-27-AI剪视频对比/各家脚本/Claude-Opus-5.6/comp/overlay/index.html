@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Mi;font-weight:400;src:url(../../assets/fonts/MiSans-Regular.ttf)}
+@font-face{font-family:Mi;font-weight:500;src:url(../../assets/fonts/MiSans-Medium.ttf)}
+@font-face{font-family:Mi;font-weight:600;src:url(../../assets/fonts/MiSans-Demibold.ttf)}
+@font-face{font-family:Mi;font-weight:700;src:url(../../assets/fonts/MiSans-Bold.ttf)}
+@font-face{font-family:Mi;font-weight:900;src:url(../../assets/fonts/MiSans-Heavy.ttf)}
+@font-face{font-family:Bc;font-weight:600;src:url(../../assets/fonts/BarlowCondensed-SemiBold.ttf)}
+@font-face{font-family:Bs;font-weight:500;src:url(../../assets/fonts/BarlowSemiCondensed-Medium.ttf)}
+@font-face{font-family:Bs;font-weight:600;src:url(../../assets/fonts/BarlowSemiCondensed-SemiBold.ttf)}
+@font-face{font-family:Bs;font-weight:700;src:url(../../assets/fonts/BarlowSemiCondensed-Bold.ttf)}
+:root{--w:#F5F8FC;--dim:#AEBBCD;--amber:#FFB54A;--amber2:#FF8A2A;--ice:#86CDFF;--ice2:#3E9BFF;--red:#FF5B45;--green:#5DE6A4;--ink:#070B14}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{width:2160px;height:1920px;position:relative;overflow:hidden;font-family:Mi;color:var(--w);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+.layer{position:absolute;top:0;width:1080px;height:1920px;overflow:hidden}
+#B{left:0}#F{left:1080px}
+.layer>canvas,.layer>svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.abs{position:absolute;white-space:nowrap}
+.num{font-family:Bc;font-weight:600;line-height:.82;letter-spacing:-.01em}
+.semi{font-family:Bs,Mi}
+.ch{display:inline-block;will-change:transform}
+.sh{text-shadow:0 2px 14px rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.45)}
+.tag{position:absolute;white-space:nowrap;display:flex;align-items:center;gap:14px;padding:13px 24px 14px 20px;border-radius:16px;font-size:38px;font-weight:600;line-height:1.1;
+  background:linear-gradient(180deg,rgba(20,30,50,.74),rgba(9,14,26,.80));box-shadow:0 0 0 1.5px rgba(255,255,255,.14) inset,0 14px 34px rgba(0,0,0,.34)}
+.tag svg{width:42px;height:42px;flex:none}
+.tag small{font-size:28px;font-weight:500;color:var(--dim)}
+.sub{position:absolute;left:0;width:1080px;top:1452px;text-align:center;font-size:58px;font-weight:700;line-height:76px;letter-spacing:.5px;white-space:nowrap;
+  text-shadow:0 0 2px rgba(0,0,0,.9),0 2px 5px rgba(0,0,0,.75),0 4px 22px rgba(0,0,0,.65)}
+.sub i{font-style:normal;color:var(--amber)}
+.src{position:absolute;white-space:nowrap;font-size:26px;font-weight:400;color:rgba(214,224,238,.72);text-shadow:0 1px 6px rgba(0,0,0,.8)}
+</style></head>
+<body>
+<div id="B" class="layer"><canvas width="1080" height="1920"></canvas><svg viewBox="0 0 1080 1920"></svg></div>
+<div id="F" class="layer"><canvas width="1080" height="1920"></canvas><svg viewBox="0 0 1080 1920"></svg></div>
+<script src="data.js"></script><script src="main.js"></script>
+</body></html>

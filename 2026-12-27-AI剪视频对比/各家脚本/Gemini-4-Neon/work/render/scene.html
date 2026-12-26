@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>Orbital AI Compute - Tech Explainer</title>
+<style>
+  @font-face {
+    font-family: 'NotoSansSC';
+    src: url('../fonts/NotoSansSC-VF.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Inter';
+    src: url('../fonts/Inter-VF.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'JetBrainsMono';
+    src: url('../fonts/JetBrainsMono-VF.ttf') format('truetype');
+    font-weight: 100 800;
+    font-style: normal;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #050912;
+    font-family: 'Inter', 'NotoSansSC', sans-serif;
+    color: #F8FAFC;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  #root {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #050912;
+  }
+
+  #bgCanvas {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    z-index: 1;
+  }
+
+  /* Main Motion Graphics Canvas (behind floating speaker in Mode C, above bg) */
+  #stageCanvas {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    z-index: 4;
+  }
+
+  /* Speaker Video Container - smoothly morphs between Mode A (fullscreen), Mode B (lower cinema), Mode C (floating PiP) */
+  #speakerWrap {
+    position: absolute;
+    z-index: 6;
+    overflow: hidden;
+    background: #0B1220;
+    will-change: transform, left, top, width, height, border-radius;
+  }
+  #speakerImg, #speakerImgWide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  #speakerImgWide {
+    opacity: 0;
+  }
+  #speakerScrimTop {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 540px;
+    background: linear-gradient(180deg, rgba(5,9,18,0.82) 0%, rgba(5,9,18,0.42) 55%, rgba(5,9,18,0) 100%);
+    pointer-events: none;
+  }
+  #speakerScrimBottom {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 540px;
+    background: linear-gradient(0deg, rgba(5,9,18,0.88) 0%, rgba(5,9,18,0.45) 55%, rgba(5,9,18,0) 100%);
+    pointer-events: none;
+  }
+  #speakerRim {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 0 0 1.5px rgba(148,197,255,0.22);
+  }
+  #speakerBadge {
+    position: absolute;
+    left: 18px;
+    top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(6, 11, 22, 0.68);
+    border: 1px solid rgba(255,255,255,0.14);
+    font-family: 'JetBrainsMono', 'NotoSansSC', monospace;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: rgba(241,245,249,0.92);
+  }
+  #speakerDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #34D399;
+    box-shadow: 0 0 10px #34D399;
+  }
+
+  /* Foreground Overlay Canvas (used for Mode A Hero floating cards & orbital overlays ABOVE fullscreen speaker!) */
+  #fgCanvas {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  /* Top Chapter Progress Bar & Telemetry HUD */
+  #topHud {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 44px;
+    z-index: 20;
+    pointer-events: none;
+  }
+  #progressSegments {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    height: 4px;
+    margin-bottom: 18px;
+  }
+  .seg-track {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  .seg-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: #38BDF8;
+    box-shadow: 0 0 10px currentColor;
+  }
+  #hudRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #chapterPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(8, 14, 28, 0.72);
+    border: 1px solid rgba(148, 197, 255, 0.22);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  #chapterNum {
+    font-family: 'JetBrainsMono', monospace;
+    font-size: 19px;
+    font-weight: 700;
+    color: #38BDF8;
+    letter-spacing: 0.04em;
+  }
+  #chapterSep {
+    width: 1px;
+    height: 16px;
+    background: rgba(255,255,255,0.22);
+  }
+  #chapterTitle {
+    font-family: 'NotoSansSC', sans-serif;
+    font-size: 21px;
+    font-weight: 600;
+    color: #F1F5F9;
+    letter-spacing: 0.04em;
+  }
+  #telemetryPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(8, 14, 28, 0.66);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-family: 'JetBrainsMono', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    color: rgba(203, 213, 225, 0.92);
+    letter-spacing: 0.05em;
+  }
+  #telemetryDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #38BDF8;
+  }
+
+  /* Subtitles (Always crisp, single-line, safely above Douyin bottom UI) */
+  #subtitleZone {
+    position: absolute;
+    left: 40px;
+    right: 40px;
+    top: 1474px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+    pointer-events: none;
+  }
+  #subtitleBox {
+    position: relative;
+    max-width: 960px;
+    padding: 15px 30px 17px 30px;
+    border-radius: 20px;
+    background: rgba(6, 10, 20, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255,255,255,0.12);
+    font-family: 'Inter', 'NotoSansSC', sans-serif;
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1.24;
+    letter-spacing: 0.03em;
+    color: #F8FAFC;
+    text-align: center;
+    white-space: nowrap;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  }
+  #subtitleUnderline {
+    position: absolute;
+    left: 26px;
+    right: 26px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--accent, #38BDF8), transparent);
+    opacity: 0.85;
+  }
+  .sub-hi {
+    color: var(--accent, #38BDF8);
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+<div id="root">
+  <canvas id="bgCanvas" width="1080" height="1920"></canvas>
+  <canvas id="stageCanvas" width="1080" height="1920"></canvas>
+
+  <div id="speakerWrap">
+    <img id="speakerImg" src="../speaker_frames/f_0000.jpg" alt="speaker" />
+    <img id="speakerImgWide" src="../speaker_frames_wide/f_0000.jpg" alt="speaker-wide" />
+    <div id="speakerScrimTop"></div>
+    <div id="speakerScrimBottom"></div>
+    <div id="speakerRim"></div>
+  </div>
+
+  <canvas id="fgCanvas" width="1080" height="1920"></canvas>
+
+  <div id="topHud">
+    <div id="progressSegments">
+      <div class="seg-track"><div class="seg-fill" id="seg0"></div></div>
+      <div class="seg-track"><div class="seg-fill" id="seg1"></div></div>
+      <div class="seg-track"><div class="seg-fill" id="seg2"></div></div>
+      <div class="seg-track"><div class="seg-fill" id="seg3"></div></div>
+      <div class="seg-track"><div class="seg-fill" id="seg4"></div></div>
+      <div class="seg-track"><div class="seg-fill" id="seg5"></div></div>
+    </div>
+    <div id="hudRow">
+      <div id="chapterPill">
+        <span id="chapterNum">01</span>
+        <span id="chapterSep"></span>
+        <span id="chapterTitle">太空 AI 机房</span>
+      </div>
+      <div id="telemetryPill">
+        <span id="telemetryDot"></span>
+        <span id="telemetryText">LEO · KYBER GALAXY</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="subtitleZone">
+    <div id="subtitleBox">
+      <span id="subtitleText"></span>
+      <div id="subtitleUnderline"></div>
+    </div>
+  </div>
+</div>
+
+<script src="scenes.js"></script>
+</body>
+</html>

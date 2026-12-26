@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AI 机房上太空 · 成片</title>
+<style>
+@font-face{font-family:"Noto Sans SC";src:url("../../assets/fonts/NotoSansSC-VF.ttf") format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Space Grotesk";src:url("../../assets/fonts/SpaceGrotesk-VF.ttf") format("truetype");font-weight:300 700;font-display:block}
+@font-face{font-family:"JetBrains Mono";src:url("../../assets/fonts/JetBrainsMono-VF.ttf") format("truetype");font-weight:100 800;font-display:block}
+:root{
+  --bg:#05080F; --ink:#F3F6FB; --sub:#9BA8BB; --dim:#6C7A90;
+  --lime:#B8F23C; --cyan:#5AC8FF; --red:#FF5C5C; --amber:#FFB84D; --green:#4BE38A;
+  --line:rgba(255,255,255,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#05080F}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans SC",sans-serif;font-weight:500;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+.abs{position:absolute}
+.scene{position:absolute;left:0;top:0;width:1080px;height:1920px;display:none}
+.mono{font-family:"JetBrains Mono","Noto Sans SC",monospace;letter-spacing:.06em}
+.num{font-family:"Space Grotesk","Noto Sans SC",sans-serif;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.c-lime{color:var(--lime)} .c-cyan{color:var(--cyan)} .c-red{color:var(--red)} .c-amber{color:var(--amber)} .c-green{color:var(--green)} .c-sub{color:var(--sub)} .c-dim{color:var(--dim)}
+.c-ink{color:var(--ink)}
+.w9{font-weight:900} .w7{font-weight:700} .w4{font-weight:400}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:9px 22px;border-radius:999px;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);font-size:27px;color:var(--sub);white-space:nowrap}
+.chip.lime{border-color:rgba(184,242,60,.45);color:var(--lime);background:rgba(184,242,60,.07)}
+.card{background:rgba(255,255,255,.045);border:1.5px solid rgba(255,255,255,.10);border-radius:28px}
+.src{position:absolute;left:0;right:0;text-align:center;font-size:24px;color:#8A97AD;letter-spacing:.02em;white-space:nowrap}
+.lbl{font-size:27px;color:var(--sub);white-space:nowrap}
+.ic{display:block;flex:none}
+svg{overflow:visible}
+
+/* ---------- global layers ---------- */
+#bgBase{position:absolute;inset:0;background:
+  radial-gradient(900px 900px at 12% 8%, rgba(26,70,120,.42), transparent 62%),
+  radial-gradient(1000px 1000px at 92% 96%, rgba(22,92,70,.30), transparent 60%),
+  linear-gradient(180deg,#070C16 0%,#05080F 55%,#04070D 100%)}
+#bgGrid{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.10) 1.3px,transparent 1.6px);background-size:54px 54px;background-position:27px 27px;
+  -webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 52%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 75% 70% at 50% 52%,#000 30%,transparent 100%)}
+#bgs{position:absolute;inset:0}
+.bgph{position:absolute;inset:0;opacity:0;overflow:hidden}
+.bgph img{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;transform-origin:50% 50%}
+.bgph .ov{position:absolute;inset:0}
+#rays{position:absolute;inset:0;pointer-events:none}
+#scenes{position:absolute;inset:0}
+#camExt{position:absolute;left:0;width:1080px;height:500px;overflow:hidden;opacity:0}
+#camExtImg{position:absolute;left:0;width:1080px;height:1920px;transform:scaleY(-1);transform-origin:50% 100%;filter:blur(26px) brightness(.5) saturate(.8)}
+#cam{position:absolute;overflow:hidden;background:#0A0D12;box-shadow:0 34px 90px rgba(0,0,0,.6)}
+#camWide{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+#camTall{position:absolute;top:0;height:100%;width:auto;opacity:0}
+#camWide2{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0}
+#camShade{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(to bottom,rgba(4,7,13,0) 0%,rgba(4,7,13,.5) 48%,rgba(4,7,13,.88) 100%);opacity:0}
+#camRing{position:absolute;inset:0;border:2px solid rgba(255,255,255,.17)}
+#over{position:absolute;inset:0}
+#subs{position:absolute;left:0;right:0;top:1396px;height:112px;display:flex;align-items:center;justify-content:center}
+#subs span{font-size:60px;font-weight:700;letter-spacing:.03em;color:#fff;white-space:nowrap;
+  text-shadow:0 0 3px rgba(0,0,0,.95),0 3px 0 rgba(0,0,0,.45),0 6px 26px rgba(0,0,0,.75)}
+#subs span.hl{color:var(--lime)}
+#hud{position:absolute;left:0;top:0;width:1080px;height:6px;background:rgba(255,255,255,.07)}
+#prog{height:6px;width:0;background:linear-gradient(90deg,#7FD83A,#B8F23C);box-shadow:0 0 14px rgba(184,242,60,.7)}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 80% 75% at 50% 48%,transparent 55%,rgba(0,0,0,.42) 100%);pointer-events:none}
+#grain{position:absolute;inset:0;background-image:url("img/grain.png");background-size:256px 256px;opacity:.16;mix-blend-mode:overlay;pointer-events:none}
+
+/* ---------- scene bits ---------- */
+.mask{overflow:hidden}
+.hk_l1,.hk_l2{font-size:150px;font-weight:900;line-height:196px;letter-spacing:.03em;height:196px}
+.hk_l2{color:var(--lime)}
+.chap{position:absolute;display:flex;align-items:baseline;gap:16px;white-space:nowrap}
+.chap .n{font-family:"JetBrains Mono";font-weight:700;font-size:28px;color:var(--lime);letter-spacing:.08em}
+.chap .t{font-size:44px;font-weight:900;letter-spacing:.04em}
+.gcell{position:absolute;width:60px;height:40px;border-radius:7px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.03)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="sym_sat" viewBox="-60 -30 120 60">
+      <rect x="-12" y="-12" width="24" height="24" rx="4" fill="#0B1220" stroke="currentColor" stroke-width="2.6"/>
+      <rect x="-54" y="-10" width="34" height="20" rx="2" fill="rgba(90,200,255,.10)" stroke="currentColor" stroke-width="2.2"/>
+      <rect x="20" y="-10" width="34" height="20" rx="2" fill="rgba(90,200,255,.10)" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M-45 -10V10M-37 -10V10M-29 -10V10M29 -10V10M37 -10V10M45 -10V10" stroke="currentColor" stroke-width="1.1" opacity=".65"/>
+      <path d="M-20 0H-12M12 0H20" stroke="currentColor" stroke-width="2.4"/>
+      <path d="M0 -12V-19" stroke="currentColor" stroke-width="2.2"/>
+      <circle cx="0" cy="-21" r="3" fill="currentColor"/>
+    </symbol>
+    <linearGradient id="g_heat" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF7A3D"/><stop offset="1" stop-color="#FF3D3D"/></linearGradient>
+    <linearGradient id="g_cold" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3D8BFF"/><stop offset="1" stop-color="#7FE0FF"/></linearGradient>
+    <linearGradient id="g_lime" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7FD83A"/><stop offset="1" stop-color="#B8F23C"/></linearGradient>
+    <linearGradient id="g_amber" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFB84D"/><stop offset="1" stop-color="#FF7A3D"/></linearGradient>
+    <radialGradient id="g_glowL"><stop offset="0" stop-color="rgba(184,242,60,.55)"/><stop offset="1" stop-color="rgba(184,242,60,0)"/></radialGradient>
+    <radialGradient id="g_glowR"><stop offset="0" stop-color="rgba(255,90,60,.65)"/><stop offset="1" stop-color="rgba(255,90,60,0)"/></radialGradient>
+    <radialGradient id="g_glowW"><stop offset="0" stop-color="rgba(255,255,255,.9)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></radialGradient>
+    <linearGradient id="g_shadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(0,0,0,.72)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></linearGradient>
+    <linearGradient id="g_beam" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,190,90,.30)"/><stop offset="1" stop-color="rgba(255,190,90,0)"/></linearGradient>
+    <linearGradient id="g_ray" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgba(255,255,255,0)"/><stop offset="1" stop-color="rgba(255,255,255,.95)"/></linearGradient>
+  </defs>
+</svg>
+<div id="stage">
+  <div id="bgBase"></div>
+  <div id="bgs"></div>
+  <div id="bgGrid"></div>
+  <div id="rays"></div>
+  <div id="scenes"></div>
+  <div id="camExt"><img id="camExtImg" alt=""></div>
+  <div id="cam"><img id="camWide" alt=""><img id="camTall" alt=""><img id="camWide2" alt=""><div id="camShade"></div><div id="camRing"></div></div>
+  <div id="over"></div>
+  <div id="vig"></div>
+  <div id="subs"></div>
+  <div id="hud"><div id="prog"></div></div>
+  <div id="grain"></div>
+</div>
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+<script src="s1.js"></script>
+<script src="s2.js"></script>
+<script src="s3.js"></script>
+</body>
+</html>
